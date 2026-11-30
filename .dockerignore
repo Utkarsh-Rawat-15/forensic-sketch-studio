@@ -1,0 +1,15 @@
+.git
+.gitignore
+.github
+.venv
+venv
+__pycache__
+*.pyc
+data
+models/sketch_lora
+outputs
+notebooks
+tests
+*.safetensors
+*.pt
+*.pth

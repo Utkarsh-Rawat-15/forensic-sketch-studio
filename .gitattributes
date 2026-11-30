@@ -1,0 +1,7 @@
+# Normalize on commit so Windows checkouts do not create noise.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.ipynb text

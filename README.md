@@ -1,5 +1,7 @@
 # 🕵️ Forensic Sketch Studio
 
+[![tests](https://github.com/Utkarsh-Rawat-15/forensic-sketch-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/Utkarsh-Rawat-15/forensic-sketch-studio/actions/workflows/tests.yml)
+
 A Streamlit app for turning portraits into pencil sketches, composing
 forensic-style face captions, and generating caption-driven sketches with
 Stable Diffusion 1.5 + LoRA. Built from `forensic_ai_detection_.ipynb`.
@@ -84,7 +86,11 @@ forensic-sketch-studio/
 │  ├─ prepare_pairs.py        # notebook cells 0-8
 │  └─ train_lora.py           # notebook cells 9-12 (+ the missing save step)
 ├─ models/README.md           # where LoRA weights live
-├─ tests/test_core.py
+├─ tests/
+│  ├─ test_core.py
+│  └─ test_app.py             # AppTest page smoke tests
+├─ Dockerfile                 # CPU image
+├─ .github/workflows/tests.yml
 ├─ requirements.txt           # app-only, CPU friendly
 ├─ requirements-data.txt      # kagglehub + pandas for pair building
 └─ requirements-gpu.txt       # torch / diffusers / training stack
@@ -107,12 +113,39 @@ duplicated caption cell are gone; everything is configurable via CLI flags.
 
 ## Deploying
 
-- **Streamlit Community Cloud / any CPU host:** deploy with `requirements.txt`.
-  Photo → sketch (OpenCV) and the caption builder work; diffusion will be
-  disabled automatically.
-- **GPU host:** add `requirements-gpu.txt` and set the model cache directory.
-  Check the license of SD 1.5 (`CreativeML OpenRAIL-M`) and CelebA before
-  publishing generated content.
+### Streamlit Community Cloud
+
+1. Point Streamlit Cloud at this repo, main file `app.py`.
+2. Use `requirements.txt` (CPU only). Photo → sketch and the caption builder work;
+   the diffusion tab disables itself automatically.
+
+### Docker
+
+```bash
+docker build -t forensic-sketch-studio .
+docker run --rm -p 8501:8501 forensic-sketch-studio
+```
+
+The image is CPU-only and based on `python:3.11-slim`. For the U-Net or
+diffusion engines, build on a GPU host, install `requirements-gpu.txt`, and run
+with `--gpus all` plus enough shared memory (`--shm-size=2g`).
+
+### GPU host
+
+Install `requirements-gpu.txt` and set the model cache directory. Check the
+license of SD 1.5 (`CreativeML OpenRAIL-M`) and CelebA before publishing
+generated content.
+
+## Tests & CI
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+- `tests/test_core.py` — captions, OpenCV engine, environment detection
+- `tests/test_app.py` — Streamlit `AppTest` smoke test for all four pages
+
+GitHub Actions runs the suite on every push and pull request.
 
 ## Notes
 
