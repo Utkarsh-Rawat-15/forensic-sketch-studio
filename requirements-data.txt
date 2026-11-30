@@ -1,0 +1,4 @@
+# CPU-only requirements for building photo/sketch pairs (no torch needed).
+kagglehub>=0.2
+pandas>=2.0
+tqdm>=4.66
